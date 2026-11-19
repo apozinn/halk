@@ -76,19 +76,29 @@ export default function SettingsScreen() {
             style={{ marginRight: 10 }}
           />
           <View>
-            <Text style={styles.profileName}>{user.profile.name}</Text>
-            <Text style={styles.profileBio}>{user.profile.username}</Text>
+            <Text style={styles.profileName}>{user.profile.username}</Text>
+            <Text style={styles.profileBio}>{user.profile.name}</Text>
           </View>
         </TouchableOpacity>
       </View>
 
       <ScrollView style={styles.linksContainer}>
-        {/* <Section title={t("settings.general")}>
-          <Link icon={<MaterialCommunityIcons name="account-reactivate" size={25} color={colors.tint} />} title={t("settings.setStatus")} />
-          <Link icon={<MaterialIcons name="account-box" size={25} color={colors.tint} />} title={t("settings.profile")} />
-          <Link icon={<MaterialCommunityIcons name="pencil" size={25} color={colors.tint} />} title={t("settings.editProfile")} />
-          <Link icon={<MaterialIcons name="security" size={25} color={colors.tint} />} title={t("settings.privacySecurity")} />
-        </Section> */}
+        { <Section title={t("settings.general")}>
+          
+          <Link onPress={() => {
+              navigation.navigate({
+                          pathname: "/chat/profile",
+                          params: { userId: user?.id },
+                        })
+          }} icon={<MaterialIcons name="account-box" size={25} color={colors.tint} />} title={t("settings.profile")} />
+          <Link onPress={() => {
+              navigation.navigate({
+                          pathname: "/welcome/createProfile",
+                          params: { isEdit: true },
+                        })
+          }} icon={<MaterialCommunityIcons name="pencil" size={25} color={colors.tint} />} title={t("settings.editProfile")} />
+          
+        </Section> }
 
         {/* <Section title={t("settings.app")}>
           <Link icon={<MaterialIcons name="mark-chat-unread" size={25} color={colors.tint} />} title={t("settings.chats")} />

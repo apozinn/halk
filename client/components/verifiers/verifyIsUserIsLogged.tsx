@@ -8,6 +8,7 @@ export default function VerifyIfUserIsLogged({ children }: { children: React.Rea
   const segments = useSegments();
 
   useEffect(() => {
+      if(segments[1] == "createProfile") return;
     const inAuthGroup = segments[0] === "welcome";
 
     if (!logged && !inAuthGroup) {

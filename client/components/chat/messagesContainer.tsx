@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useState, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -12,6 +12,9 @@ import { Text } from "../themed/Themed";
 import { Message } from "@/types";
 import { router } from "expo-router";
 import * as VideoThumbnails from "expo-video-thumbnails";
+import { SocketController } from "@/socket/socketController";
+import { UserContext } from "@/contexts/user";
+import { ChatsContext } from "@/contexts/chats";
 
 const getBubbleBorders = (
   itsMyMessage: boolean,
@@ -172,14 +175,15 @@ const MessageBubble = memo(
 );
 
 export default function MessagesContainer({
-  user,
   chat,
   colors,
   setMessageModal,
 }: any) {
+  const { user } = useContext(UserContext);
+
   const invertedData = useMemo(
-    () => [...chat.messages].reverse(),
-    [chat.messages],
+    () => [...(chat?.messages ?? [])].reverse(),
+    [chat?.messages],
   );
 
   const renderItem: ListRenderItem<Message> = useCallback(
@@ -200,14 +204,19 @@ export default function MessagesContainer({
     },
     [invertedData, user.id, colors, setMessageModal],
   );
+  
+  const keyExtractor = useCallback((item: Message) => item.id, []);
 
   return (
     <FlatList
       data={invertedData}
       renderItem={renderItem}
-      keyExtractor={(item) => item.id}
+      keyExtractor={keyExtractor}
       inverted
-      contentContainerStyle={[styles.content,{ backgroundColor: colors.secondary}]}
+      contentContainerStyle={[
+        styles.content,
+        { backgroundColor: colors.secondary },
+      ]}
       removeClippedSubviews={true}
       initialNumToRender={10}
       maxToRenderPerBatch={10}
@@ -217,11 +226,11 @@ export default function MessagesContainer({
   );
 }
 
+
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 8,
-    paddingTop: 10,
-    flex: 1,
+    paddingVertical: 8,
   },
   myMessage: { flexDirection: "row", justifyContent: "flex-end" },
   myMessageWrapper: { maxWidth: "75%" },

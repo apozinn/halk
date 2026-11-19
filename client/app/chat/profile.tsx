@@ -19,12 +19,13 @@ import { useTranslation } from "react-i18next";
 import { User } from "@/types";
 import { ThemedSafeAreaView } from "@/components/themed/themedSafeAreaView";
 import { ChatsContext } from "@/contexts/chats";
+import { searchUser } from "@/middleware/api.ts";
 
 export default function Profile() {
   const { chats } = useContext(ChatsContext);
   const [user, setUser] = useState<User>({} as User);
 
-  const { chatId } = useLocalSearchParams();
+  const { userId, chatId } = useLocalSearchParams();
 
   const colors = getColors();
   const navigation = useRouter();
@@ -32,13 +33,23 @@ export default function Profile() {
   const { t } = useTranslation();
 
   useEffect(() => {
-    if (!chatId) return;
-
-    let thisChat = chats.filter((c) => c.id === chatId)[0];
+      (async() => {
+          if(chatId) {
+          let thisChat = chats.filter((c) => c.id === chatId)[0];
     if (thisChat) {
       setUser(thisChat.user);
     }
-  }, [chatId]);
+      } else if(userId) {
+
+          let k_user = await searchUser(userId);
+          k_user = k_user[0];
+
+          if(!k_user?.id) return;
+      setUser(k_user);
+    }
+      })();
+
+  }, [chatId, userId]);
 
   return user?.id && (
     <ThemedSafeAreaView>
@@ -74,14 +85,18 @@ export default function Profile() {
 
           <View style={styles.userInfoContainerSection}>
           
-          <Text style={styles.userInfoContainerUpper}>{t("profile.bio")}</Text>
+           <View style={styles.userInfoContainerSection}>
           
+          <Text style={styles.userInfoContainerUpper}>
+              {t("profile.name")}
+            </Text>
+            
             <Text style={styles.userInfoContainerLower}>
-              {user.profile.bio || t("profile.noBio")}
+              {user.profile.name}
             </Text>
             
           </View>
-
+          
           <View style={styles.userInfoContainerSection}>
           
           <Text style={styles.userInfoContainerUpper}>
@@ -93,6 +108,18 @@ export default function Profile() {
             </Text>
             
           </View>
+          
+          <Text style={styles.userInfoContainerUpper}>{t("profile.bio")}</Text>
+          
+            <Text style={styles.userInfoContainerLower}>
+              {user.profile.bio || t("profile.noBio")}
+            </Text>
+            
+          </View>
+
+          
+          
+         
         </View>
 
       </ScrollView>

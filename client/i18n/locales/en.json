@@ -18,9 +18,11 @@
   },
   "errors": {
     "uploadingImage": "Error uploading image. Please try again.",
+    "uploadImageFailed": "Error uploading image. Please try again.",
     "waitAvatarUpload": "Please wait for the avatar to finish uploading before continuing.",
     "fillRequiredFields": "Please fill in the required fields.",
-    "unexpected": "An unexpected error occurred. Please try again later."
+    "unexpected": "An unexpected error occurred. Please try again later.",
+    "unexpectedError": "An unexpected error occurred. Please try again later."
   },
   "createProfile": {
     "title": "Create Profile",
@@ -50,7 +52,7 @@
     "logout": "Log out",
     "switchAccount": "Switch account",
     "updates": "Updates",
-    "whatsNew": "What’s new",
+    "whatsNew": "What's new",
     "developer": "Developer",
     "sourceCode": "Source code",
     "licenses": "Licenses",
@@ -59,7 +61,7 @@
     "apiInfo": "API info"
   },
   "notFound": {
-    "title": "This screen doesn’t exist.",
+    "title": "This screen doesn't exist.",
     "goHome": "Go to home screen!"
   },
   "chat": {
@@ -124,7 +126,12 @@
     "username": "Username",
     "avatar": "Avatar",
     "edit": "Edit",
-    "noBio": "User without a biography."
+    "noBio": "User without a biography.",
+    "createTitle": "Create Profile",
+    "chooseAvatar": "Choose an avatar",
+    "placeholderUserName": "Enter your username",
+    "placeholderName": "Enter your name",
+    "placeholderBio": "Write a short bio"
   },
   "homeMenuOptions": {
     "settings": "Settings"

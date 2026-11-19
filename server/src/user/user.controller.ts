@@ -32,7 +32,6 @@ export class UserController {
       updated: true,
       user: {
         id: user.id,
-        following: user.following,
         profile: user.profile,
       },
     };

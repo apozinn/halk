@@ -96,7 +96,7 @@ export default function BottomContent({ chat }: { chat: Chat }) {
             router.navigate("camera/camera");
           }}
         >
-          <Fontisto name="camera" size={20} color="white" />
+          <Fontisto name="camera" size={17} color="white" />
         </TouchableOpacity>
         <TextInput
           style={styles.inputMessage}

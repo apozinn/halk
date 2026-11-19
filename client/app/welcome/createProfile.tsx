@@ -1,4 +1,4 @@
-import { useState, useContext, useCallback } from "react";
+import { useState, useContext, useCallback, useEffect } from "react";
 import {
   Image,
   Pressable,
@@ -15,9 +15,9 @@ import {
 } from "react-native";
 import { Text, TextInput } from "@/components/themed/Themed";
 import * as ImagePicker from "expo-image-picker";
-import { createProfile } from "@/middleware/api";
+import { createProfile, SendApiRequest, DEFAULT_HEADERS } from "@/middleware/api";
 import { UserContext } from "@/contexts/user";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { t } from "i18next";
 import { ThemedSafeAreaView } from "@/components/themed/themedSafeAreaView";
 import { ThemedView } from "@/components/themed/ThemedView";
@@ -27,10 +27,22 @@ export default function CreateProfile() {
   const router = useRouter();
   const { user, updateUser } = useContext(UserContext);
 
+  const [username, setUserName] = useState("");
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState("");
   const [bio, setBio] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+
+  const { isEdit } = useLocalSearchParams();
+
+  useEffect(() => {
+    if (isEdit === "true" && user) {
+      setUserName(user.profile?.username ?? "");
+      setName(user.profile?.name ?? "");
+      setAvatar(user.profile?.avatar ?? "");
+      setBio(user.profile?.bio ?? "");
+    }
+  }, [isEdit, user]);
 
   const pickAndUploadImage = useCallback(async () => {
     try {
@@ -73,15 +85,50 @@ export default function CreateProfile() {
   }, []);
 
   const handleCreateProfile = useCallback(async () => {
-    if(!user) return;
+    if (!user) return;
 
     if (isUploading) return Alert.alert(t("errors.waitAvatarUpload"));
+
+    if (isEdit === "true") {
+      try {
+        const returnedData = await SendApiRequest("/user/editProfile", {
+          method: "POST",
+          headers: DEFAULT_HEADERS,
+          body: JSON.stringify({
+            id: user?.id,
+            profile: { username, name, avatar, bio },
+          }),
+        });
+
+        if (returnedData.updated) {
+          if (user?.id !== returnedData?.user?.id) {
+            return Alert.alert(t("errors.unexpectedError"));
+          }
+
+          updateUser({
+            logged: true,
+            user: { ...user, profile: returnedData.user.profile },
+          });
+          
+          router.navigate("/");
+        }
+      } catch(e) {
+        Alert.alert(t("errors.unexpectedError"));
+      }
+      return;
+    }
+
     if (!name.trim()) return Alert.alert(t("errors.fillRequiredFields"));
 
-    const newUser : User = {
+    const newUser: User = {
       id: user?.id,
       phone: user?.phone,
-      profile: { name, username: user?.profile.username, avatar, bio },
+      profile: {
+        name,
+        username: user?.profile.username,
+        avatar,
+        bio,
+      },
     };
 
     try {
@@ -96,7 +143,7 @@ export default function CreateProfile() {
     } catch {
       Alert.alert(t("errors.unexpectedError"));
     }
-  }, [name, avatar, bio, isUploading, user]);
+  }, [name, avatar, bio, isUploading, user, isEdit, username, updateUser, router]);
 
   return (
     <ThemedSafeAreaView style={styles.container}>
@@ -136,6 +183,15 @@ export default function CreateProfile() {
                 </Pressable>
 
                 <View style={styles.inputsContainer}>
+                  <View style={styles.inputGroup}>
+                    <Text style={styles.inputTitle}>{t("profile.username")}</Text>
+                    <TextInput
+                      style={styles.textInput}
+                      value={username}
+                      onChangeText={setUserName}
+                      placeholder={t("profile.placeholderUserName")}
+                    />
+                  </View>
                   <View style={styles.inputGroup}>
                     <Text style={styles.inputTitle}>{t("profile.name")}</Text>
                     <TextInput
@@ -215,6 +271,7 @@ const styles = StyleSheet.create({
   inputsContainer: {
     flex: 1,
     paddingHorizontal: 10,
+    flexDirection: "column", // Adicionado explicitamente para clareza
   },
   inputGroup: {
     marginBottom: 10,

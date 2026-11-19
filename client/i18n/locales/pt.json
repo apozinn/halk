@@ -1,34 +1,34 @@
 {
   "welcome": {
     "title": "Bem-vindo ao Halk!",
-    "description": "Leve, rápido e seguro, o Halk mantém seus bate-papos fluidos, simples e sempre acessíveis.",
+    "description": "Leve, rápido e seguro — o Halk mantém suas conversas fluidas, simples e sempre acessíveis.",
     "button": {
       "signIn": "Entrar",
-      "signUp": "Cadastrar"
+      "signUp": "Cadastrar-se"
     }
   },
   "common": {
     "continue": "Continuar",
-    "bio": "Bio",
+    "bio": "Biografia",
     "name": "Nome",
     "username": "Nome de usuário",
     "password": "Senha",
     "signIn": "Entrar",
-    "signUp": "Cadastrar"
+    "signUp": "Cadastrar-se"
   },
   "errors": {
-    "uploadingImage": "Erro ao enviar imagem. Tente novamente.",
-    "waitAvatarUpload": "Aguarde o envio do avatar antes de continuar.",
-    "fillRequiredFields": "Preencha os campos obrigatórios.",
+    "uploadingImage": "Erro ao enviar a imagem. Por favor, tente novamente.",
+    "waitAvatarUpload": "Aguarde o upload do avatar terminar antes de continuar.",
+    "fillRequiredFields": "Por favor, preencha os campos obrigatórios.",
     "unexpected": "Ocorreu um erro inesperado. Tente novamente mais tarde."
   },
   "createProfile": {
     "title": "Criar Perfil",
-    "chooseAvatar": "Escolher avatar",
+    "chooseAvatar": "Escolha um avatar",
     "uploading": "Enviando...",
     "enterName": "Digite seu nome",
     "enterUsername": "Digite seu nome de usuário",
-    "writeBio": "Escreva uma breve bio"
+    "writeBio": "Escreva uma breve biografia"
   },
   "settings": {
     "general": "Geral",
@@ -44,13 +44,13 @@
     "appearance": "Aparência",
     "support": "Suporte",
     "supportHelp": "Ajuda e suporte",
-    "report": "Reportar um problema",
+    "report": "Relatar um problema",
     "acknowledgements": "Agradecimentos",
     "account": "Conta",
     "logout": "Sair",
     "switchAccount": "Trocar de conta",
     "updates": "Atualizações",
-    "whatsNew": "O que há de novo",
+    "whatsNew": "Novidades",
     "developer": "Desenvolvedor",
     "sourceCode": "Código-fonte",
     "licenses": "Licenças",
@@ -66,12 +66,20 @@
     "typing": "Digitando...",
     "sendAMessageInputPlaceHolder": "Digite uma mensagem...",
     "isImageMessage": "Foto",
+    "profile": "Ver perfil",
+    "pin": "Fixar conversa",
+    "markAsRead": "Marcar como lida",
+    "notifications": "Notificações",
+    "blockUser": "Bloquear usuário",
+    "reportUser": "Denunciar usuário",
+    "copyId": "Copiar ID",
+    "deleteChat": "Apagar conversa",
     "copied": "Copiado"
   },
   "message": {
     "reply": "Responder",
-    "delete_message": "Apagar mensagem",
-    "pin_message": "Fixar mensagem",
+    "deleteMessage": "Apagar mensagem",
+    "pinMessage": "Fixar mensagem",
     "share": "Compartilhar",
     "react": "Reagir à mensagem",
     "copy": "Copiar conteúdo",
@@ -79,7 +87,7 @@
   },
   "newChat": {
     "searchPlaceholder": "Buscar usuário...",
-    "emptyMessage": "Pesquise por um usuário para iniciar uma conversa.",
+    "emptyMessage": "Busque por um usuário para iniciar uma conversa.",
     "noResults": "Nenhum usuário encontrado com esse nome."
   },
   "errorBoundary": {
@@ -100,10 +108,10 @@
     "photoTaken": "Foto capturada com sucesso!",
     "takeAnother": "Tirar outra foto",
     "noImage": "Nenhuma imagem capturada.",
-    "error": "Erro ao capturar imagem. Tente novamente."
+    "error": "Erro ao capturar a imagem. Por favor, tente novamente."
   },
   "selectChatModal": {
-    "title": "Selecione um chat"
+    "title": "Selecione uma conversa"
   },
   "calls": {
     "recent": "Recentes",
@@ -111,11 +119,12 @@
     "newCallDescription": "Selecione um contato para iniciar uma chamada."
   },
   "profile": {
-    "bio": "Bio",
+    "bio": "Biografia",
     "name": "Nome",
-    "username": "Username",
+    "username": "Nome de usuário",
     "avatar": "Avatar",
-    "edit": "Edit"
+    "edit": "Editar",
+    "noBio": "Usuário sem biografia."
   },
   "homeMenuOptions": {
     "settings": "Configurações"

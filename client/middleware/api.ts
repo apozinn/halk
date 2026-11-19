@@ -1,10 +1,10 @@
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
-const DEFAULT_HEADERS = {
+export const DEFAULT_HEADERS = {
   "Content-Type": "application/json",
 };
 
-async function request<T = any>(
+export async function SendApiRequest<T = any>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
@@ -24,7 +24,7 @@ async function request<T = any>(
 }
 
 export async function signUp(username: string, password: string) {
-  return request("/auth/signUp", {
+  return SendApiRequest("/auth/signUp", {
     method: "POST",
     headers: DEFAULT_HEADERS,
     body: JSON.stringify({ username, password }),
@@ -32,7 +32,7 @@ export async function signUp(username: string, password: string) {
 }
 
 export async function signIn(username: string, password: string) {
-  return request("/auth/signIn", {
+  return SendApiRequest("/auth/signIn", {
     method: "POST",
     headers: DEFAULT_HEADERS,
     body: JSON.stringify({ username, password }),
@@ -40,7 +40,7 @@ export async function signIn(username: string, password: string) {
 }
 
 export async function uploadImage(image: FormData) {
-  return request("/user/uploadAvatar", {
+  return SendApiRequest("/user/uploadAvatar", {
     method: "POST",
     body: image,
     headers: {
@@ -50,7 +50,7 @@ export async function uploadImage(image: FormData) {
 }
 
 export async function verifyUsername(username: string) {
-  return request("/user/verifyUsername", {
+  return SendApiRequest("/user/verifyUsername", {
     method: "POST",
     headers: DEFAULT_HEADERS,
     body: JSON.stringify({ username }),
@@ -58,7 +58,7 @@ export async function verifyUsername(username: string) {
 }
 
 export async function createProfile(profile: Record<string, any>) {
-  return request("/auth/createProfile", {
+  return SendApiRequest("/auth/createProfile", {
     method: "POST",
     headers: DEFAULT_HEADERS,
     body: JSON.stringify(profile),
@@ -66,7 +66,7 @@ export async function createProfile(profile: Record<string, any>) {
 }
 
 export async function searchUser(searchString: string) {
-  return request("/user/searchUser", {
+  return SendApiRequest("/user/searchUser", {
     method: "POST",
     headers: DEFAULT_HEADERS,
     body: JSON.stringify({ searchString }),
