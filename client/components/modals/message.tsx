@@ -6,6 +6,7 @@ import {
   StyleSheet,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  Alert
 } from "react-native";
 import { Ionicons, MaterialIcons, Entypo } from "@expo/vector-icons";
 import { Text } from "../themed/Themed";
@@ -24,7 +25,7 @@ export default function MessageModal({
 }) {
   const [scrollOffset, setScrollOffset] = useState<number | null>(null);
   const colors = getColors();
-  const { user } = useContext(UserContext);
+  const { user, fixedMessages, updateUser } = useContext(UserContext);
 
   const close = useCallback(() => setMessageModal(undefined), []);
   const isVisible = useCallback(() => !!messageModal, [messageModal]);
@@ -33,6 +34,12 @@ export default function MessageModal({
       setScrollOffset(e.nativeEvent.contentOffset.y),
     []
   );
+  
+  function PinMessage() {
+      fixedMessages.push(messageModal);
+      updateUser({ fixedMessages });
+      Alert.alert(t("pinnedMessages.onPinned"));
+  } ;
 
   return messageModal && user && (
     <Modal
@@ -78,10 +85,10 @@ export default function MessageModal({
                 <Text style={styles.modalLinkText}>{t("message.reply")}</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.modalLink}>
+              <TouchableOpacity style={styles.modalLink} onPress={() => PinMessage()}>
                 <MaterialIcons name="push-pin" size={26} color={colors.tint} />
                 <Text style={styles.modalLinkText}>
-                  {t("message.pinMessage")}
+                  {t("pinnedMessages.pin")}
                 </Text>
               </TouchableOpacity>
 

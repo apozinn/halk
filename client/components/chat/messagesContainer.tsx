@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useState, useContext } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useState, useContext, useRef } from "react";
 import {
   View,
   StyleSheet,
@@ -12,9 +12,7 @@ import { Text } from "../themed/Themed";
 import { Message } from "@/types";
 import { router } from "expo-router";
 import * as VideoThumbnails from "expo-video-thumbnails";
-import { SocketController } from "@/socket/socketController";
 import { UserContext } from "@/contexts/user";
-import { ChatsContext } from "@/contexts/chats";
 
 const getBubbleBorders = (
   itsMyMessage: boolean,
@@ -178,6 +176,7 @@ export default function MessagesContainer({
   chat,
   colors,
   setMessageModal,
+  goToMessage,
 }: any) {
   const { user } = useContext(UserContext);
 
@@ -204,28 +203,60 @@ export default function MessagesContainer({
     },
     [invertedData, user.id, colors, setMessageModal],
   );
-  
+
   const keyExtractor = useCallback((item: Message) => item.id, []);
+
+  const flatListRef = useRef<FlatList>(null);
+
+  useEffect(() => {
+    if (!goToMessage || invertedData.length === 0) return;
+
+    const index = invertedData.findIndex((message) => message.id == goToMessage);
+
+    if (index !== -1) {
+      setTimeout(() => {
+        flatListRef.current?.scrollToIndex({
+          index: index,
+          animated: true,
+          viewPosition: 0.5,
+        });
+      }, 100);
+    }
+  }, [goToMessage, invertedData]);
+
+  const handleScrollToIndexFailed = useCallback((info: any) => {
+    const offset = info.averageItemLength * info.index;
+    flatListRef.current?.scrollToOffset({ offset, animated: true });
+
+    setTimeout(() => {
+      flatListRef.current?.scrollToIndex({
+        index: info.index,
+        animated: true,
+        viewPosition: 0.5,
+      });
+    }, 500);
+  }, []);
 
   return (
     <FlatList
       data={invertedData}
+      ref={flatListRef}
       renderItem={renderItem}
       keyExtractor={keyExtractor}
-      inverted
       contentContainerStyle={[
         styles.content,
         { backgroundColor: colors.secondary },
       ]}
+      inverted
       removeClippedSubviews={true}
       initialNumToRender={10}
       maxToRenderPerBatch={10}
       windowSize={5}
       keyboardShouldPersistTaps="handled"
+      onScrollToIndexFailed={handleScrollToIndexFailed}
     />
   );
 }
-
 
 const styles = StyleSheet.create({
   content: {

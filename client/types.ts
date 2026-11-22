@@ -1,4 +1,4 @@
-export type User = {
+export interface User = {
     id: string;
     phone: string;
     profile: {
@@ -9,7 +9,14 @@ export type User = {
     };
 };
 
-export type Message = {
+export interface UserContextSchema {
+  logged: boolean;
+  user: User | null;
+  fixedMessages: [];
+  updateUser: (newData: { user?: Partial<User>, logged?: boolean}) => Promise<void>;
+}
+
+export interface Message = {
     id: string;
     content: string;
     authorId: String;
@@ -20,14 +27,14 @@ export type Message = {
     video?: string;
 };
 
-export type Chat = {
+export interface Chat = {
     id: string;
     messages: Message[];
     user: User;
     newChat: boolean;
 };
 
-export type ReadMessageCallBack = {
+export interface ReadMessageCallBack = {
     chat: string;
     reader: string;
     messageAuthor: string;

@@ -39,6 +39,8 @@ export default function ChatScreen() {
 
   const colors = getColors();
   const [socket, setSocket] = useState<SocketController>();
+  
+  const { goToMessage } = useLocalSearchParams();
 
   useEffect(() => {
     if (!id || !chats.length || !user) return;
@@ -204,6 +206,7 @@ export default function ChatScreen() {
                     chat,
                     colors,
                     setMessageModal,
+                    goToMessage
                   }}
                 />
                 <BottomContent chat={chat} />

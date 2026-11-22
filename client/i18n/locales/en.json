@@ -81,11 +81,15 @@
   "message": {
     "reply": "Reply",
     "deleteMessage": "Delete message",
-    "pinMessage": "Pin message",
     "share": "Share",
     "react": "React to message",
     "copy": "Copy content",
-    "report": "Report"
+    "report": "Report",
+  },
+  "pinnedMessages": {
+    "pin": "Pin Message",
+    "titlePage": "Pinned Messages",
+    "onPinned": "Pinned Message",
   },
   "newChat": {
     "searchPlaceholder": "Search user...",

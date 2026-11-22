@@ -1,27 +1,24 @@
 import { createContext, useEffect, useState, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { User } from "@/types";
+import { User, UserContextSchema } from "@/types";
 import RegisterForPushNotificationsAsync from "@/notifications/notificationsInitializer";
 
-interface UserInterface {
-  logged: boolean;
-  user: User | null;
-  updateUser: (newData: { user?: Partial<User>, logged?: boolean}) => Promise<void>;
-}
-
-export const UserContext = createContext<UserInterface>({} as UserInterface);
+export const UserContext = createContext<UserContextSchema>({} as UserContextSchema);
 
 export const UserProvider = ({ children }: { children: ReactNode }) => {
-  const [userState, setUserState] = useState<Omit<UserInterface, "updateUser">>({
+  const [userState, setUserState] = useState<Omit<UserContextSchema, "updateUser">>({
     logged: false,
+    fixedMessages: [],
     user: null,
   });
+  
   const [loaded, setLoaded] = useState(false);
 
   const updateUser = async (newData: { user?: Partial<User>, logged?: boolean}) => {
     setUserState((prev) => {
       let newObject = {
         logged: newData?.logged ?? prev?.logged,
+        fixedMessages: newData?.fixedMessages ?? prev?.fixedMessages,
         user: newData?.user as User ?? prev?.user as User
       };
       AsyncStorage.setItem("user", JSON.stringify(newObject)).catch(console.error);

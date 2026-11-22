@@ -112,26 +112,12 @@ export default function TabLayout() {
                     />
                   </MenuTrigger>
                   <MenuOptions customStyles={optionsStyles}>
-                    {/* <MenuOption
-                      onSelect={() => alert(`Save`)}
-                      text="Novo chat"
-                      customStyles={optionStyles}
-                    />
-                    <MenuOption
-                      onSelect={() => alert(`Save`)}
-                      text="Novo Grupo"
-                      customStyles={optionStyles}
-                    />
-                    <MenuOption
-                      onSelect={() => alert(`Save`)}
+                  <MenuOption
+                      onSelect={() => navigation.navigate("fixedMessages")}
                       text="Mensagens fixadas"
                       customStyles={optionStyles}
                     />
-                    <MenuOption
-                      onSelect={() => alert(`Save`)}
-                      text="Editar perfil"
-                      customStyles={optionStyles}
-                    /> */}
+                    
                     <MenuOption
                       onSelect={() => navigation.navigate("settings")}
                       text={t("homeMenuOptions.settings")}

@@ -79,11 +79,15 @@
   "message": {
     "reply": "Responder",
     "deleteMessage": "Apagar mensagem",
-    "pinMessage": "Fixar mensagem",
     "share": "Compartilhar",
     "react": "Reagir à mensagem",
     "copy": "Copiar conteúdo",
-    "report": "Denunciar"
+    "report": "Denunciar",
+  },
+    "pinnedMessages": {
+    "pin": "Fixar Mensagem",
+    "titlePage": "Mensagens fixadas",
+    "onPinned": "Mensagem Fixada",
   },
   "newChat": {
     "searchPlaceholder": "Buscar usuário...",
