@@ -10,6 +10,7 @@ import {
 import User from "middleware/database/schemas/user";
 import { Server, Socket } from "socket.io";
 import { Chat, Message } from "types";
+import { Ack } from "@nestjs/websockets";
 
 interface MessagePayload {
   room: string;
@@ -27,7 +28,7 @@ export class ChatGateway
   @WebSocketServer() server: Server;
   private logger = new Logger("ChatGateway");
 
-  private connectedUsers = new Map<string, string>(); // userId -> socketId
+  private connectedUsers = new Map<string, string>(); 
   private bufferMessages: MessagePayload[] = [];
 
   afterInit() {
@@ -42,6 +43,53 @@ export class ChatGateway
     const socketId = this.getUserSocket(userId);
     if (socketId) this.server.to(socketId).emit(event, data);
   }
+  
+@SubscribeMessage("publishKeys")
+async publishKeys(client: Socket, payload: { bundle: any }) {
+  const userId = client.handshake.auth?.token;
+  const b = payload?.bundle;
+  if (!userId || !b?.ik || !b?.sik || !b?.spk || !Array.isArray(b?.opks)) {
+    return { ok: false }; 
+  }
+  await User.updateOne(
+    { id: userId },
+    { $set: { keys: { ik: b.ik, sik: b.sik, spk: b.spk, opks: b.opks } } }
+  );
+  return { ok: true }; 
+}
+
+@SubscribeMessage("fetchBundle")
+async fetchBundle(client: Socket, payload: { userId: string }) {
+  const doc: any = await User.findOneAndUpdate(
+    { id: payload.userId },
+    [
+      {
+        $set: {
+          keys: {
+            $ifNull: ["$keys", { ik: null, sik: null, spk: null, opks: [] }]
+          }
+        }
+      }
+    ],
+    { new: true }
+  ).select("+keys");
+
+  const k = doc?.keys;
+
+  if (!k?.ik || !k?.spk) {
+    return { ik: null, sik: null, spk: null, opk: null, ok: false };
+  }
+
+  const opk = k.opks?.[0] ?? null;
+  if (opk) {
+    await User.updateOne(
+      { id: payload.userId },
+      { $pop: { "keys.opks": -1 } }
+    );
+  }
+
+  return { ik: k.ik, sik: k.sik, spk: k.spk, opk, ok: true };
+}
 
   @SubscribeMessage("joinRoom")
   joinRoom(client: Socket, payload: { room: string; userId: string; otherUser: string }) {

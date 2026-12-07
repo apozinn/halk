@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, useContext, useCallback, useRef } from "react";
 import {
   StyleSheet,
   View,
@@ -8,7 +8,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from "react-native";
-import { AntDesign, Ionicons, Feather, FontAwesome } from "@expo/vector-icons";
+import { AntDesign } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar } from "@kolking/react-native-avatar";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -30,192 +30,162 @@ export default function ChatScreen() {
   const { chats, updateChats } = useContext(ChatsContext);
 
   const navigation = useRouter();
-  const { id } = useLocalSearchParams();
+  const { id, goToMessage } = useLocalSearchParams();
 
-  const [chat, setChat] = useState<Chat>();
-  const [messageModal, setMessageModal] = useState<Message>();
+  const [chat, setChat] = useState<Chat | undefined>(undefined);
+  const [messageModal, setMessageModal] = useState<Message | undefined>(undefined);
   const [userIsOnline, setUserIsOnline] = useState(false);
   const [userIsTyping, setUserIsTyping] = useState(false);
 
   const colors = getColors();
-  const [socket, setSocket] = useState<SocketController>();
-  
-  const { goToMessage } = useLocalSearchParams();
+  const hasMarkedAsRead = useRef(false);
 
   useEffect(() => {
     if (!id || !chats.length || !user) return;
-    setChat(chats.filter((c) => c.id == id)[0] ?? ({} as Chat));
-  }, [chats, id]);
+    const foundChat = chats.find((c) => c.id === id);
+    setChat(foundChat);
+  }, [chats, id, user]);
 
   useEffect(() => {
-    if (!user || !chat) return;
+    if (!user?.id || !chat?.id || !chat?.user?.id) return;
 
-    let currentSocketConnection =
-      socket ??
-      SocketController.getInstance({
-        url: process.env.EXPO_PUBLIC_API_URL,
-        token: user.id,
+    const currentSocket = SocketController.getInstance({
+      url: process.env.EXPO_PUBLIC_API_URL,
+      token: user.id,
+    });
+
+    currentSocket.emit("verifyIfUserIsOnline", { userId: chat.user.id });
+    
+    if (!hasMarkedAsRead.current) {
+      currentSocket.emit("readMessage", {
+        chat: chat.id,
+        reader: user.id,
+        messageAuthor: chat.user.id,
       });
-
-    if (socket !== currentSocketConnection) setSocket(currentSocketConnection);
-    if (!currentSocketConnection) return;
-
-    currentSocketConnection.emit("verifyIfUserIsOnline", {
-      userId: chat.user.id,
-    });
-
-    currentSocketConnection.emit("readMessage", {
-      chat: chat.id,
-      reader: user.id,
-      messageAuthor: chat.user.id,
-    });
+      hasMarkedAsRead.current = true;
+    }
 
     const handleTyping = (data: any) => setUserIsTyping(data.typing);
     const handleOnline = (data: any) => setUserIsOnline(data.isOnline);
 
-    currentSocketConnection.on("userTyping", handleTyping);
-    currentSocketConnection.on("verifyIfUserIsOnline", handleOnline);
-    
-    let unreadMessages = chat.messages.filter((m) => m.authorId !== user.id && !m.read);
-    if(unreadMessages.length > 0) {
-             const updatedChats = chats.map((c) => {
-        if(c.id === chat.id) {
-          c.messages.filter((m) => m.authorId !== user.id && !m.read).map((m) => m.read = true);
+    currentSocket.on("userTyping", handleTyping);
+    currentSocket.on("verifyIfUserIsOnline", handleOnline);
+
+    return () => {
+      currentSocket.off("userTyping", handleTyping);
+      currentSocket.off("verifyIfUserIsOnline", handleOnline);
+    };
+  }, [chat?.id, chat?.user?.id, user?.id]);
+
+  useEffect(() => {
+    if (!chat || !user || !updateChats) return;
+
+    const hasUnread = chat.messages.some(
+      (m) => m.authorId !== user.id && !m.read
+    );
+
+    if (hasUnread) {
+      const updatedChats = chats.map((c) => {
+        if (c.id === chat.id) {
+          return {
+            ...c,
+            messages: c.messages.map((m) =>
+              m.authorId !== user.id && !m.read ? { ...m, read: true } : m
+            ),
+          };
         }
-
         return c;
-      }
-      );
-
+      });
       updateChats(updatedChats);
     }
-    
-    return () => {
-      currentSocketConnection.off("userTyping", handleTyping);
-      currentSocketConnection.off("verifyIfUserIsOnline", handleOnline);
-    };
-  }, [user, chat]);
+  }, [chat?.id, user?.id]);
+
+  const handleGoBack = useCallback(() => {
+    navigation.navigate("/");
+  }, [navigation]);
+
+  const handleOpenProfile = useCallback(() => {
+    if (!chat) return;
+    navigation.navigate({
+      pathname: "/chat/profile",
+      params: { chatId: chat.id },
+    });
+  }, [navigation, chat]);
+
+  if (!chat || !user) return null;
+
+  const avatarSource = chat.user?.profile?.avatar
+    ? { uri: chat.user.profile.avatar }
+    : undefined;
+
+  const displayName = chat.user?.profile?.username || chat.user?.profile?.name || "Usuário";
 
   return (
-    chat &&
-    user && (
-      <>
-        <MessageModal
-          messageModal={messageModal}
-          setMessageModal={setMessageModal}
-        />
+    <>
+      <MessageModal
+        messageModal={messageModal}
+        setMessageModal={setMessageModal}
+      />
 
-        <SafeAreaView
-          style={[
-            styles.safeArea,
-            { backgroundColor: colors.defaultColors.card },
-          ]}
+      <SafeAreaView
+        style={[styles.safeArea, { backgroundColor: colors.defaultColors.card }]}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={{ flex: 1 }}
         >
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            style={{ flex: 1 }}
-          >
-            <TouchableWithoutFeedback
-              onPress={Keyboard.dismiss}
-              accessible={false}
-            >
-              <ThemedView style={styles.container}>
-                <View
-                  style={[
-                    styles.topContainer,
-                    { backgroundColor: colors.defaultColors.card },
-                  ]}
-                >
-                  <View style={styles.topContainerLeft}>
-                    <TouchableOpacity
-                      style={styles.button}
-                      onPress={() => navigation.navigate("/")}
-                    >
-                      <AntDesign
-                        name="arrow-left"
-                        size={25}
-                        color={colors.tint}
-                      />
-                    </TouchableOpacity>
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            <ThemedView style={styles.container}>
+              <View
+                style={[
+                  styles.topContainer,
+                  { backgroundColor: colors.defaultColors.card },
+                ]}
+              >
+                <View style={styles.topContainerLeft}>
+                  <TouchableOpacity style={styles.button} onPress={handleGoBack}>
+                    <AntDesign name="arrow-left" size={25} color={colors.tint} />
+                  </TouchableOpacity>
 
-                    <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate({
-                          pathname: "/chat/profile",
-                          params: { chatId: chat.id },
-                        })
-                      }
-                      style={styles.userProfile}
-                    >
-                      <Avatar
-            size={45}
-            name={chat.user.profile.username || chat.user.profile.name}
-            source={
-              chat.user.profile.avatar
-                ? { uri: chat.user.profile.avatar }
-                : undefined
-            }
-            colorize
-            radius={50}
-          />
+                  <TouchableOpacity
+                    onPress={handleOpenProfile}
+                    style={styles.userProfile}
+                  >
+                    <Avatar
+                      size={45}
+                      name={displayName}
+                      source={avatarSource}
+                      colorize
+                      radius={50}
+                    />
 
-                      <View style={styles.userInfo}>
-                        <ThemedText style={styles.username}>
-                          {chat.user.profile.username}
-                        </ThemedText>
-
-                        <ThemedText style={styles.isOnline}>
-                          {userIsTyping
-                            ? t("chat.typing")
-                            : userIsOnline
-                            ? "online"
-                            : ""}
-                        </ThemedText>
-                      </View>
-                    </TouchableOpacity>
-                  </View>
-
-                  {/* <View style={styles.topContainerRight}>
-                    <TouchableOpacity style={styles.button}>
-                      <Ionicons name="call" size={24} color={colors.tint} />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={styles.button}>
-                      <FontAwesome
-                        name="video-camera"
-                        size={24}
-                        color={colors.tint}
-                      />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={styles.button}>
-                      <Feather
-                        name="more-vertical"
-                        size={24}
-                        color={colors.tint}
-                      />
-                    </TouchableOpacity>
-                  </View> */}
+                    <View style={styles.userInfo}>
+                      <ThemedText style={styles.username}>
+                        {displayName}
+                      </ThemedText>
+                      <ThemedText style={styles.isOnline}>
+                        {userIsTyping ? t("chat.typing") : userIsOnline ? "online" : ""}
+                      </ThemedText>
+                    </View>
+                  </TouchableOpacity>
                 </View>
+              </View>
 
-                <MessagesContainer
-                  {...{
-                    user,
-                    chats,
-                    updateChats,
-                    chat,
-                    colors,
-                    setMessageModal,
-                    goToMessage
-                  }}
-                />
-                <BottomContent chat={chat} />
-              </ThemedView>
-            </TouchableWithoutFeedback>
-          </KeyboardAvoidingView>
-        </SafeAreaView>
-      </>
-    )
+              <MessagesContainer
+                user={user}
+                chats={chats}
+                updateChats={updateChats}
+                chat={chat}
+                colors={colors}
+                setMessageModal={setMessageModal}
+                goToMessage={goToMessage as string}
+              />
+              <BottomContent chat={chat} />
+            </ThemedView>
+          </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </>
   );
 }
 

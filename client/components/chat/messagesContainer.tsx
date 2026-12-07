@@ -38,7 +38,8 @@ interface MessageBubbleProps {
   itsMyMessage: boolean;
   isPrevSame: boolean;
   isNextSame: boolean;
-  colors: any;
+  textColor: string;
+  otherUserMessageCard: string;
   setMessageModal: (message: Message) => void;
 }
 
@@ -48,7 +49,8 @@ const MessageBubble = memo(
     itsMyMessage,
     isPrevSame,
     isNextSame,
-    colors,
+    textColor,
+    otherUserMessageCard,
     setMessageModal,
   }: MessageBubbleProps) => {
     const [videoThumb, setVideoThumb] = useState<string | null>(null);
@@ -65,8 +67,11 @@ const MessageBubble = memo(
         time: 1000,
         quality: 0.5,
       })
-        .then((thumb) => isMounted && setVideoThumb(thumb.uri))
+        .then((thumb) => {
+          if (isMounted) setVideoThumb(thumb.uri);
+        })
         .catch(() => {});
+      
       return () => {
         isMounted = false;
       };
@@ -92,9 +97,7 @@ const MessageBubble = memo(
               styles.message,
               bubbleBorders,
               {
-                backgroundColor: itsMyMessage
-                  ? "#2f95dc"
-                  : colors.otherUserMessageCard,
+                backgroundColor: itsMyMessage ? "#2f95dc" : otherUserMessageCard,
               },
             ]}
             onPress={() => {
@@ -133,7 +136,7 @@ const MessageBubble = memo(
             {!!message.content && (
               <Text
                 style={{
-                  color: itsMyMessage ? "white" : colors.defaultColors.text,
+                  color: itsMyMessage ? "white" : textColor,
                 }}
               >
                 {message.content}
@@ -167,7 +170,9 @@ const MessageBubble = memo(
       prev.message.id === next.message.id &&
       prev.message.read === next.message.read &&
       prev.isPrevSame === next.isPrevSame &&
-      prev.isNextSame === next.isNextSame
+      prev.isNextSame === next.isNextSame &&
+      prev.textColor === next.textColor &&
+      prev.otherUserMessageCard === next.otherUserMessageCard
     );
   },
 );
@@ -179,6 +184,7 @@ export default function MessagesContainer({
   goToMessage,
 }: any) {
   const { user } = useContext(UserContext);
+  const flatListRef = useRef<FlatList<Message>>(null);
 
   const invertedData = useMemo(
     () => [...(chat?.messages ?? [])].reverse(),
@@ -196,31 +202,38 @@ export default function MessagesContainer({
           itsMyMessage={item.authorId === user.id}
           isPrevSame={isPrevSame}
           isNextSame={isNextSame}
-          colors={colors}
+          textColor={colors.defaultColors.text}
+          otherUserMessageCard={colors.otherUserMessageCard}
           setMessageModal={setMessageModal}
         />
       );
     },
-    [invertedData, user.id, colors, setMessageModal],
+    [
+      invertedData, 
+      user.id, 
+      colors.defaultColors.text, 
+      colors.otherUserMessageCard, 
+      setMessageModal
+    ],
   );
 
   const keyExtractor = useCallback((item: Message) => item.id, []);
 
-  const flatListRef = useRef<FlatList>(null);
-
   useEffect(() => {
     if (!goToMessage || invertedData.length === 0) return;
 
-    const index = invertedData.findIndex((message) => message.id == goToMessage);
+    const index = invertedData.findIndex((message) => message.id === goToMessage);
 
     if (index !== -1) {
-      setTimeout(() => {
+      const timeoutId = setTimeout(() => {
         flatListRef.current?.scrollToIndex({
           index: index,
           animated: true,
           viewPosition: 0.5,
         });
       }, 100);
+
+      return () => clearTimeout(timeoutId);
     }
   }, [goToMessage, invertedData]);
 
@@ -262,6 +275,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 8,
     paddingVertical: 8,
+    flex: 1,
   },
   myMessage: { flexDirection: "row", justifyContent: "flex-end" },
   myMessageWrapper: { maxWidth: "75%" },

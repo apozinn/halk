@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useMemo, useCallback, memo } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Avatar } from "@kolking/react-native-avatar";
 import { Ionicons } from "@expo/vector-icons";
@@ -13,102 +13,122 @@ import { ThemedText } from "../themed/ThemedText";
 import formatMessageTime from "@/utils/fornatMessageTime";
 import ChatModal from "../modals/chat";
 
-export default function ChatContainer({ chat }: { chat: Chat }) {
+const ChatContainer = ({ chat }: { chat: Chat }) => {
   const { user } = useContext(UserContext);
   const colors = getColors();
   const navigation = useRouter();
 
   const [visible, setVisible] = useState(false);
 
-  const lastMessage = chat?.messages?.at(-1) as Message;
-  let unreadMessagesCount = chat.messages.filter(
-    (m) => !m.read && m.authorId !== user?.id
-  ).length;
-  
-  if(lastMessage.authorId == user?.id) unreadMessagesCount = 0;
+  const lastMessage = chat?.messages?.at(-1) as Message | undefined;
 
-  const open = () => setVisible(true);
+  const unreadMessagesCount = useMemo(() => {
+    if (!chat.messages || chat.messages.length === 0) return 0;
+    if (lastMessage?.authorId === user?.id) return 0;
+    
+    return chat.messages.filter(
+      (m) => !m.read && m.authorId !== user?.id
+    ).length;
+  }, [chat.messages, lastMessage?.authorId, user?.id]);
+
+  const handleNavigate = useCallback(() => {
+    navigation.navigate({
+      pathname: "chat/chat",
+      params: { id: chat.id },
+    });
+  }, [navigation, chat.id]);
+
+  const handleOpenModal = useCallback(() => {
+    setVisible(true);
+  }, []);
+
+  if (!user) return null;
 
   return (
-    user && (
-      <TouchableOpacity
-        style={styles.chatContainer}
-        onPress={() =>
-          navigation.navigate({
-            pathname: "chat/chat",
-            params: { id: chat.id },
-          })
-        }
-        onLongPress={open}
-      >
+    <TouchableOpacity
+      style={styles.chatContainer}
+      onPress={handleNavigate}
+      onLongPress={handleOpenModal}
+    >
+      {visible && (
         <ChatModal chat={chat} visible={visible} setVisible={setVisible} />
+      )}
 
-        <View style={styles.chatLeft}>
-          <Avatar
-            size={55}
-            name={chat.user.profile.username || chat.user.profile.name}
-            source={
-              chat.user.profile.avatar
-                ? { uri: chat.user.profile.avatar }
-                : undefined
-            }
-            colorize
-            radius={50}
-          />
+      <View style={styles.chatLeft}>
+        <Avatar
+          size={55}
+          name={chat.user.profile.username || chat.user.profile.name}
+          source={
+            chat.user.profile.avatar
+              ? { uri: chat.user.profile.avatar }
+              : undefined
+          }
+          colorize
+          radius={50}
+        />
 
-          <View style={{ justifyContent: "center" }}>
-            <ThemedText style={styles.chatName}>{chat.user.profile.username}</ThemedText>
+        <View style={{ justifyContent: "center" }}>
+          <ThemedText style={styles.chatName}>
+            {chat.user.profile.username}
+          </ThemedText>
 
-            {lastMessage && (
-              <View style={styles.messageRow}>
-                {lastMessage.image ? (
-                  <MaterialCommunityIcons
-                    name="image"
-                    size={20}
-                    color={
-                      lastMessage.authorId !== user.id
-                        ? "gray"
-                        : lastMessage.read
-                        ? colors.tint
-                        : "gray"
-                    }
-                    style={{ marginRight: 2 }}
-                  />
-                ) : lastMessage.authorId === user.id ? (
-                  <Ionicons
-                    name="checkmark-done"
-                    size={20}
-                    color={lastMessage.read ? colors.tint : "gray"}
-                    style={{ marginRight: 2 }}
-                  />
-                ) : null}
+          {lastMessage && (
+            <View style={styles.messageRow}>
+              {lastMessage.image ? (
+                <MaterialCommunityIcons
+                  name="image"
+                  size={20}
+                  color={
+                    lastMessage.authorId !== user.id
+                      ? "gray"
+                      : lastMessage.read
+                      ? colors.tint
+                      : "gray"
+                  }
+                  style={{ marginRight: 2 }}
+                />
+              ) : lastMessage.authorId === user.id ? (
+                <Ionicons
+                  name="checkmark-done"
+                  size={20}
+                  color={lastMessage.read ? colors.tint : "gray"}
+                  style={{ marginRight: 2 }}
+                />
+              ) : null}
 
-                {lastMessage.image ? (
-                  <ThemedText>{t("chat.isImageMessage")}</ThemedText>
-                ) : (
-                  <Text style={styles.messageContent}>
-                    {lastMessage.content.length > 28
-                      ? `${lastMessage.content.slice(0, 28)}...`
-                      : lastMessage.content}
-                  </Text>
-                )}
-              </View>
-            )}
-          </View>
-        </View>
-
-        <View style={styles.chatRight}>
-          <Text style={styles.messageDate}>
-            {lastMessage ? formatMessageTime(lastMessage.createdAt) : ""}
-          </Text>
-          {unreadMessagesCount > 0 && (
-            <Text style={styles.unread}>{unreadMessagesCount}</Text>
+              {lastMessage.image ? (
+                <ThemedText>{t("chat.isImageMessage")}</ThemedText>
+              ) : (
+                <Text style={styles.messageContent} numberOfLines={1}>
+                  {lastMessage.content || ""}
+                </Text>
+              )}
+            </View>
           )}
         </View>
-      </TouchableOpacity>
-    )
+      </View>
+
+      <View style={styles.chatRight}>
+        <Text style={styles.messageDate}>
+          {lastMessage ? formatMessageTime(lastMessage.createdAt) : ""}
+        </Text>
+        {unreadMessagesCount > 0 && (
+          <Text style={styles.unread}>{unreadMessagesCount}</Text>
+        )}
+      </View>
+    </TouchableOpacity>
   );
-}
+};
+
+export default memo(ChatContainer, (prevProps, nextProps) => {
+  return (
+    prevProps.chat.id === nextProps.chat.id &&
+    prevProps.chat.messages.length === nextProps.chat.messages.length &&
+    prevProps.chat.messages.at(-1)?.id === nextProps.chat.messages.at(-1)?.id &&
+    prevProps.chat.messages.filter((m) => !m.read).length ===
+      nextProps.chat.messages.filter((m) => !m.read).length
+  );
+});
 
 const styles = StyleSheet.create({
   chatContainer: {

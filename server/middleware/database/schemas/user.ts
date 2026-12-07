@@ -11,6 +11,7 @@ const UserSchema = new Schema({
         avatar: {type: String},
         bio: {type: String},
     },
+    keys: { type: Schema.Types.Mixed, select: false },
 });
 
 const User = model('User', UserSchema);

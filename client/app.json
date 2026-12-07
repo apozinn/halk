@@ -38,11 +38,6 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
-      },
-      "notification": {
-        "icon": "./assets/images/halk.png",
-        "color": "#ffffff",
-        "defaultChannel": "messages"
       }
     },
     "plugins": [
@@ -76,8 +71,23 @@
           "supportsPictureInPicture": true
         }
       ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableCoreLibraryDesugaring": true,
+            "compileSdkVersion": 37,
+            "targetSdkVersion": 36,
+            "minSdkVersion": 24
+          }
+        }
+      ],
       "expo-localization",
-      "expo-router"
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-build-properties"
     ],
     "extra": {
       "eas": {

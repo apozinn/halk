@@ -3,6 +3,7 @@ import { nanoid } from "nanoid/non-secure";
 import { User, Chat, Message } from "@/types";
 import { t } from "i18next";
 import * as FileSystem from "expo-file-system/legacy";
+import { encryptMessage } from "@/lib/signal";
 
 type SocketEventPayloads = {
   joinRoom: { room: string; otherUser: string };
@@ -35,6 +36,11 @@ export class SocketController {
   private url: string;
   private token?: string;
   private accessors: StateAccessors | null = null;
+  
+  public emitWithAck<T = any>(event: string, data: any): Promise<T> {
+  if (!this.socket) return Promise.reject(new Error(t("socket.error.noConnection")));
+  return this.socket.timeout(10000).emitWithAck(event, data);
+}
 
   private constructor({ url, token }: SocketOptions) {
     this.url = url;
@@ -140,6 +146,7 @@ export class SocketController {
     localImageUri?: string;
     localVideoUri?: string;
   }): Promise<void> {
+    
     if (!this.accessors || !this.socket) return;
 
     const user = this.accessors.getUser();
@@ -163,13 +170,23 @@ export class SocketController {
       image: ImageBase64,
       video: VideoBase64,
     };
+    
+    let a = await this.emitWithAck("fetchBundle", { userId: chat.user.id });
+if (!a?.ok) {
+  console.warn("Peer sem chaves publicadas:", a);
+  return; // ou mostre um aviso na UI
+}
 
-    this.emit("sendMessage", {
-      room: chat.id,
-      toUser: chat.user.id,
-      message,
-      newChat: chat.newChat,
-    });
+    const wire = await encryptMessage(chat.user.id, message, (userId) =>
+  this.emitWithAck("fetchBundle", { userId })
+);
+
+this.emit("sendMessage", {
+  room: chat.id,
+  toUser: chat.user.id,
+  message: wire,
+  newChat: chat.newChat,
+});
 
     if (localImageUri) message.image = localImageUri;
     if (localVideoUri) message.video = localVideoUri;
